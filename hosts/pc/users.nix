@@ -16,6 +16,8 @@
         hashedPassword = "$6$i35KSPv2Qfy3bVcG$EOw6Ekf6wEkBw7um1SPa9xoM8OAd3Fy0de3AQHqYjhegXVCzBp4XO.juI2/5HkPL8QNhEdNLBc9mcZW0aOVM81";
         openssh.authorizedKeys.keys = [
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOnG6J0/Ekn3UMcf2wxaN02CrT5U10FCVaZWGHTOjXMP stephank179@gmail.com"
+          # stephs-laptop; private half is the ssh_pc sops secret.
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINRet8vwvlkUSOEu/lJP7SBYsDBC/fc46ts4cDVMsJVI steph@stephs-laptop -> stephs-pc"
         ];
       };
     };
