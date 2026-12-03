@@ -58,6 +58,34 @@
           ];
         };
 
+        laptop = lib.nixosSystem {
+          system = "x86_64-linux";
+          specialArgs = {
+            repoRoot = self;
+          };
+          modules = [
+            ./hosts/laptop/configuration.nix
+
+            home-manager.nixosModules.home-manager
+            {
+              home-manager.useGlobalPkgs = true;
+              home-manager.useUserPackages = true;
+              home-manager.users.steph = { imports = [ ./home.nix ./hosts/laptop/home.nix ]; };
+            }
+
+            sops-nix.nixosModules.sops
+
+            vscode-server.nixosModules.default
+            {
+              services.vscode-server.enable = true;
+            }
+
+            ./modules/python.nix
+            ./modules/devenv.nix
+            ./modules/tailscale.nix
+          ];
+        };
+
         pi = nixos-raspberrypi.lib.nixosSystem {
           system = "aarch64-linux";
           specialArgs = {

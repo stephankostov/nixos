@@ -67,6 +67,11 @@ directory at all, because it never saves trust for it.
 To change which project starts at boot, edit `systemd.targets.multi-user.wants`
 in `hosts/pc/script-services.nix`.
 
+## On the laptop
+
+stephs-laptop runs the same service and the same `claude-attach` command,
+defined in `hosts/laptop/`. Its session shows up as `stephs-laptop-kla-ficl`.
+
 ## Where it's defined
 
 - `hosts/pc/script-services.nix`: the `claude-server@` service, and starting
