@@ -10,6 +10,25 @@
       runtimeInputs = [ pkgs.tmux ];
       text = ''exec tmux -S "/run/claude-server/''${1:-kla-ficl}/tmux" attach'';
     })
+    # `wake-pc`: wake stephs-pc (the 3090) over the LAN and wait until ssh answers.
+    # needs Wake-on-LAN on the pc's enp4s0 (hosts/pc/networking.nix) and in its BIOS.
+    (pkgs.writeShellApplication {
+      name = "wake-pc";
+      runtimeInputs = [ pkgs.wakeonlan pkgs.openssh pkgs.coreutils ];
+      text = ''
+        if ssh -o ConnectTimeout=3 -o BatchMode=yes stephs-pc true 2>/dev/null; then
+          echo "stephs-pc is already up"; exit 0
+        fi
+        wakeonlan -i 192.168.0.255 04:7c:16:74:97:b4
+        for _ in $(seq 60); do
+          sleep 5
+          if ssh -o ConnectTimeout=3 -o BatchMode=yes stephs-pc true 2>/dev/null; then
+            echo "stephs-pc is up"; exit 0
+          fi
+        done
+        echo "stephs-pc did not answer ssh within 5 min" >&2; exit 1
+      '';
+    })
     # for one-off scripts and probing; projects use uv-managed pythons.
     pkgs.python3
     pkgs.jq
