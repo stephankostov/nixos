@@ -14,7 +14,7 @@ in
             # private key for ssh to stephs-laptop; public half is in hosts/laptop/users.nix.
             ssh_laptop = { owner = "steph"; group = "root"; mode = "0400"; };
             eduroam_env = root0400;
-            uni_vpn_ovpn = root0400;
+            informatics_vpn_a = root0400;
             uni_vpn_auth = root0400;
             # binary keytab, its own sops file: see kerberos.nix.
             krb5_keytab = { owner = "steph"; group = "root"; mode = "0400"; format = "binary"; sopsFile = repoRoot + "/secrets/krb5.keytab"; };
