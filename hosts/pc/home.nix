@@ -21,6 +21,14 @@
 
   # university machines. mlp is only reachable through the informatics jumphost.
   programs.ssh.settings = {
+    # the new server. key is the ssh_laptop sops secret; its public half is in hosts/laptop/users.nix.
+    # home network address. pin it with a DHCP reservation on the router so it doesn't change.
+    stephs-laptop = {
+      HostName = "192.168.0.240";
+      User = "steph";
+      IdentityFile = osConfig.sops.secrets.ssh_laptop.path;
+      IdentitiesOnly = true;
+    };
     jumphost = {
       HostName = "staff.ssh.inf.ed.ac.uk";
       User = "s2764478";

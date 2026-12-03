@@ -16,6 +16,8 @@
         hashedPassword = "$6$i35KSPv2Qfy3bVcG$EOw6Ekf6wEkBw7um1SPa9xoM8OAd3Fy0de3AQHqYjhegXVCzBp4XO.juI2/5HkPL8QNhEdNLBc9mcZW0aOVM81";
         openssh.authorizedKeys.keys = [
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPybecq/XRj0AsiYxnuZmtUoXHjZC/el4712YM5C8T2C steph@Stephans-MacBook-Pro.local -> stephs-laptop"
+          # stephs-pc; private half is the ssh_laptop sops secret.
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINbWoPwWi6QXn9TPet23lQqMMkxRxz9DrW2I5SWbWEzj steph@stephs-pc -> stephs-laptop"
         ];
       };
     };
