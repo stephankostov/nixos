@@ -1,0 +1,16 @@
+{ config, osConfig, pkgs, ... }:
+
+{
+
+  programs.ssh.settings = {
+    # key is the ssh_pi_to_laptop sops secret; its public half is in hosts/laptop/users.nix.
+    # home network address. pin it with a DHCP reservation on the router so it doesn't change.
+    stephs-laptop = {
+      HostName = "192.168.0.240";
+      User = "steph";
+      IdentityFile = osConfig.sops.secrets.ssh_pi_to_laptop.path;
+      IdentitiesOnly = true;
+    };
+  };
+
+}

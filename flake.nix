@@ -106,7 +106,7 @@
             {
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
-              home-manager.users.steph = { imports = [ ./home.nix ]; };
+              home-manager.users.steph = { imports = [ ./home.nix ./hosts/pi/home.nix ]; };
             }
 
             sops-nix.nixosModules.sops
