@@ -13,6 +13,13 @@
             "/var/lib/hass:/config"
             "/etc/localtime:/etc/localtime:ro"
             "/run/dbus:/run/dbus:ro"
+            # Private key for `ssh steph@stephs-pc`, used by Home Assistant's PC
+            # power switch (shell_command.stephs_pc_shutdown in configuration.yaml).
+            # /run/secrets is a symlink into the current /run/secrets.d generation;
+            # docker resolves it at container start and the bind mount pins that
+            # inode, so the generation bump on each nixos-rebuild does not break it.
+            # Restart the container if the key value itself ever changes.
+            "/run/secrets/ssh_pi_to_pc:/run/ha-secrets/stephs_pc:ro"
             ];
 
             extraOptions = [
@@ -33,6 +40,9 @@
     # files HA creates later are group-writable too.
     systemd.tmpfiles.rules = [
         "A+ /var/lib/hass - - - - group:hass:rwX,default:group:hass:rwX"
+        # HA (root in the container) writes stephs-pc's ssh host key here the
+        # first time the PC power switch is turned off. Gitignored.
+        "d /var/lib/hass/.ssh 0750 root hass -"
     ];
 
     # /var/lib/hass is a git repo owned by root; let steph use git in it.
