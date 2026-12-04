@@ -12,6 +12,7 @@ in
     [
       ./hardware-configuration.nix
       ./script-services.nix
+      ./monitoring.nix
       ./users.nix
       ./networking.nix
       ./boot.nix
