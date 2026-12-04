@@ -90,7 +90,7 @@
           system = "aarch64-linux";
           specialArgs = {
             repoRoot = self;
-            inherit nixos-raspberrypi;
+            inherit nixos-raspberrypi nixpkgs;
           };
           modules = [
             ({ ... }: {

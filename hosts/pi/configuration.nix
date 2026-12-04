@@ -2,10 +2,11 @@
 # your system. Help is available in the configuration.nix(5) man page, on
 # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 
-{ config, lib, pkgs, modulesPath, repoRoot, ... }:
+{ config, lib, pkgs, modulesPath, repoRoot, nixpkgs, ... }:
 
 let
-
+  # nixos-raspberrypi pins its own stable nixpkgs; take claude-code from our unstable input instead.
+  unstable = import nixpkgs { system = pkgs.stdenv.hostPlatform.system; config.allowUnfree = true; };
 in
 {
   imports =
@@ -40,7 +41,7 @@ in
      age
      sops
      wakeonlan
-     claude-code
+     unstable.claude-code
   ];
 
   nixpkgs.config.allowUnfree = true;
