@@ -26,3 +26,4 @@ The nixos configuration are in the `/home/steph/nixos` on all hosts.
 # docs
 
 - `docs/claude-server.md`: the always-on Claude Code session on the pc and laptop (`claude-server@` service, `claude-attach`).
+- `docs/actual.md`: Actual Budget on the pi, and on-demand AI categorisation on the pc (`actual-categorise`).

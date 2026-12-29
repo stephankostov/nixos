@@ -15,6 +15,8 @@
       "/var/lib/hass"
       "/var/lib/qbittorrent"
       "/var/lib/syncthing"
+      # the real directory: restic would store /var/lib/actual as a bare symlink.
+      "/var/lib/private/actual"
     ];
 
     # Nightly

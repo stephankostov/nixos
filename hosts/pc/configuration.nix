@@ -13,8 +13,7 @@ in
       ./hardware-configuration.nix
       ./script-services.nix
       ./monitoring.nix
-      ./actual.nix
-      ./backup.nix
+      ./actual-ai.nix
       ./users.nix
       ./networking.nix
       ./boot.nix
