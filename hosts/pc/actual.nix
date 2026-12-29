@@ -1,9 +1,8 @@
 { config, lib, pkgs, ... }:
 let
-  # Rollout is staged: Actual alone, then the AI in dry-run, then live.
   enableAi = true;
-  dryRun = true;
-  model = "llama3.1:8b";
+  dryRun = false; # true only logs suggestions, without touching the budget
+  model = "gemma3:27b"; # llama3.1:8b was much worse at recognising local shops
 in
 {
 
@@ -28,7 +27,11 @@ in
     enable = true;
     package = pkgs.ollama-cuda;
     loadModels = [ model ];
-    environmentVariables.OLLAMA_NO_CLOUD = "1";
+    environmentVariables = {
+      OLLAMA_NO_CLOUD = "1";
+      # the prompts are short, and this keeps the model entirely on the GPU.
+      OLLAMA_CONTEXT_LENGTH = "8192";
+    };
   };
 
   # ACTUAL_PASSWORD and ACTUAL_BUDGET_ID, as an env file. Declared here rather than
