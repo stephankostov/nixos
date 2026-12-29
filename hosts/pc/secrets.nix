@@ -16,6 +16,8 @@ in
             eduroam_env = root0400;
             informatics_vpn_a = root0400;
             uni_vpn_auth = root0400;
+            restic_password = root0400;
+            rclone_conf = root0400;
             # binary keytab, its own sops file: see kerberos.nix.
             krb5_keytab = { owner = "steph"; group = "root"; mode = "0400"; format = "binary"; sopsFile = repoRoot + "/secrets/krb5.keytab"; };
         };

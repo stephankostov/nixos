@@ -1,0 +1,66 @@
+{ config, lib, pkgs, ... }:
+let
+  # Rollout is staged: Actual alone, then the AI in dry-run, then live.
+  enableAi = false;
+  dryRun = true;
+  model = "llama3.1:8b";
+in
+{
+
+  # Actual Budget. Bound to localhost; reach it from another device over an ssh tunnel:
+  #   ssh -N -L 5006:127.0.0.1:5006 stephs-pc   then http://localhost:5006
+  # The web app only loads over HTTPS or on localhost, so opening the port on the
+  # LAN would not work. An open tunnel is a login session, so idle-shutdown.py will
+  # not power the pc off while one is up.
+  # Data is in /var/lib/private/actual (/var/lib/actual is a symlink to it).
+  services.actual = {
+    enable = true;
+    settings = {
+      hostname = "127.0.0.1"; # module default is "::"
+      port = 5006;
+    };
+  };
+
+  # Categorises transactions locally so none of them leave this machine. The model
+  # is loaded on request and dropped after 5 idle minutes, which matters here:
+  # idle-shutdown.py counts more than 500 MiB of GPU memory in use as busy.
+  services.ollama = lib.mkIf enableAi {
+    enable = true;
+    package = pkgs.ollama-cuda;
+    loadModels = [ model ];
+    environmentVariables.OLLAMA_NO_CLOUD = "1";
+  };
+
+  # ACTUAL_PASSWORD and ACTUAL_BUDGET_ID, as an env file. Declared here rather than
+  # in secrets.nix because sops-nix fails the build if the key doesn't exist yet.
+  sops.secrets = lib.mkIf enableAi {
+    actual_ai_env = { owner = "root"; group = "root"; mode = "0400"; };
+  };
+
+  virtualisation = lib.mkIf enableAi {
+    docker.enable = true;
+    oci-containers = {
+      backend = "docker"; # same as the pi
+      containers.actual-ai = {
+        image = "docker.io/sakowicz/actual-ai:latest";
+        extraOptions = [ "--network=host" ]; # to reach both services on localhost
+        environmentFiles = [ config.sops.secrets.actual_ai_env.path ];
+        environment = {
+          ACTUAL_SERVER_URL = "http://127.0.0.1:5006";
+          LLM_PROVIDER = "ollama";
+          OLLAMA_BASE_URL = "http://127.0.0.1:11434/api";
+          OLLAMA_MODEL = model;
+          LLM_TIMEOUT_MS = "600000";
+          CLASSIFICATION_SCHEDULE_CRON = "0 */4 * * *";
+          TZ = config.time.timeZone;
+          FEATURES = builtins.toJSON (
+            [ "classifyOnStartup" ] ++ lib.optional dryRun "dryRun"
+          );
+          GUESSED_TAG = "#actual-ai";
+          NOT_GUESSED_TAG = "#actual-ai-miss";
+        };
+      };
+    };
+  };
+
+}
