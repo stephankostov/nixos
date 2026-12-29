@@ -1,7 +1,7 @@
 { config, lib, pkgs, ... }:
 let
   # Rollout is staged: Actual alone, then the AI in dry-run, then live.
-  enableAi = false;
+  enableAi = true;
   dryRun = true;
   model = "llama3.1:8b";
 in
@@ -37,12 +37,20 @@ in
     actual_ai_env = { owner = "root"; group = "root"; mode = "0400"; };
   };
 
+  systemd.services.docker-actual-ai = lib.mkIf enableAi {
+    wants = [ "actual.service" "ollama.service" ];
+    after = [ "actual.service" "ollama.service" "ollama-model-loader.service" ];
+  };
+
   virtualisation = lib.mkIf enableAi {
     docker.enable = true;
     oci-containers = {
       backend = "docker"; # same as the pi
       containers.actual-ai = {
-        image = "docker.io/sakowicz/actual-ai:latest";
+        # 3.0.3 bundles Actual API 26.10.0, matching services.actual (26.10.0). It can
+        # break if the two drift too far apart, so when a flake update moves
+        # actual-server, bump this to a release with the matching @actual-app/api.
+        image = "docker.io/sakowicz/actual-ai:3.0.3@sha256:e7abc79aaa163078d60da0cfb6c84ac51f1218dc400955ab4fa36441586fb964";
         extraOptions = [ "--network=host" ]; # to reach both services on localhost
         environmentFiles = [ config.sops.secrets.actual_ai_env.path ];
         environment = {
