@@ -20,7 +20,7 @@
     ];
     extra-trusted-public-keys = [
       "nixos-raspberrypi.cachix.org-1:4iMO9LXa8BqhU+Rpg6LQKiGa2lsNh/j2oiYLNOQ5sPI="
-      "cache.nixos-cuda.org-1:dn11R2MsKRK0LMjxoJFO0h5L3fK3TnpbcFMZAGYlCGE="
+      "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
     ];
   };
 
