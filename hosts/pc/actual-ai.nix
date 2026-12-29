@@ -43,7 +43,9 @@ in
 
     environment = {
       HOME = "/root"; # the ollama command refuses to run without it
-      ACTUAL_SERVER_URL = "http://127.0.0.1:5006";
+      ACTUAL_SERVER_URL = "https://127.0.0.1:5006";
+      # put there by actual-categorise.
+      NODE_EXTRA_CA_CERTS = "/run/actual-ca.crt";
       LLM_PROVIDER = "ollama";
       OLLAMA_BASE_URL = "http://127.0.0.1:11434/api";
       OLLAMA_MODEL = model;
@@ -70,7 +72,7 @@ in
 
     script = ''
       set -o pipefail
-      curl -fsS -o /dev/null --max-time 10 "$ACTUAL_SERVER_URL" || {
+      curl -fsS -o /dev/null --max-time 10 --cacert "$NODE_EXTRA_CA_CERTS" "$ACTUAL_SERVER_URL" || {
         echo "Actual is not reachable on port 5006; run actual-categorise on the pi instead"
         exit 1
       }
@@ -80,6 +82,7 @@ in
       # host networking, to reach both servers on localhost.
       docker run --rm --name actual-ai --network=host --log-driver=none \
         --env-file ${config.sops.secrets.actual_ai_env.path} \
+        -v "$NODE_EXTRA_CA_CERTS:$NODE_EXTRA_CA_CERTS:ro" -e NODE_EXTRA_CA_CERTS \
         -e ACTUAL_SERVER_URL -e LLM_PROVIDER -e OLLAMA_BASE_URL -e OLLAMA_MODEL \
         -e LLM_TIMEOUT_MS -e TZ -e FEATURES -e PROMPT_TEMPLATE -e GUESSED_TAG \
         -e NOT_GUESSED_TAG \
