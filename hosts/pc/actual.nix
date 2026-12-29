@@ -62,8 +62,12 @@ in
           CLASSIFICATION_SCHEDULE_CRON = "0 */4 * * *";
           TZ = config.time.timeZone;
           FEATURES = builtins.toJSON (
-            [ "classifyOnStartup" ] ++ lib.optional dryRun "dryRun"
+            # the limiter is meant for cloud APIs; the model runs on this machine.
+            [ "classifyOnStartup" "disableRateLimiter" ] ++ lib.optional dryRun "dryRun"
           );
+          # Instructions to the model; edit that file to change how it chooses. It
+          # can only pick from categories that already exist in Actual.
+          PROMPT_TEMPLATE = builtins.readFile ./actual-ai-prompt.hbs;
           GUESSED_TAG = "#actual-ai";
           NOT_GUESSED_TAG = "#actual-ai-miss";
         };

@@ -1,0 +1,38 @@
+Categorise one bank transaction from a personal account in the UK.
+
+TRANSACTION
+* Payee: {{#if payee}}{{{payee}}}{{else}}{{{importedPayee}}}{{/if}}
+{{#if importedPayee}}
+* Bank's original text: {{{importedPayee}}}
+{{/if}}
+{{#if description}}
+* Notes: {{{description}}}
+{{/if}}
+* Amount in pence: {{amount}}
+* Direction: {{#if (eq type "Income")}}money in{{else}}money out{{/if}}
+* Date: {{date}}
+
+CATEGORIES
+{{#each categoryGroups}}
+{{{name}}}:
+{{#each categories}}
+* {{{name}}} (ID: "{{id}}")
+{{/each}}
+{{/each}}
+
+HOW TO CHOOSE
+* First work out what kind of business the payee is. Ignore card-terminal noise such as "SumUp *", "SQ *", "PAYPAL *", "CARD PAYMENT TO", store numbers and town names.
+* Pick the most specific category that fits. Use a broad one such as "General" only when no specific one does.
+* Money in from a shop is a refund: use the category that shop's purchases would have. Use an income category only for salary, interest or similar.
+* You know most UK shops and companies: use that. Only if the payee is a private person's name, or means nothing to you, use "unsure" as the ID.
+
+{{#if rules.length}}
+RULES (these override everything above)
+{{#each rules}}
+* {{{ruleName}}} → {{{categoryName}}}
+{{/each}}
+
+{{/if}}
+ANSWER
+Reply with only one JSON object. Fill the fields in this order, and copy the ID exactly from the list above:
+{"business": "<what the payee is, in a few words>", "category": "<category name>", "type": "existing", "categoryId": "<that category's ID>"}
